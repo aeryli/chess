@@ -1,12 +1,34 @@
-<script type="module">
-  import { Chess } from 'https://esm.sh/chess.js'
-</script>
-<script>
-  const chess = new Chess()
-  while (!chess.isGameOver()) {
-    const moves = chess.moves()
-    const move = moves[Math.floor(Math.random() * moves.length)]
-    chess.move(move)
-  }
-  console.log(chess.pgn())
-</script>
+<DOCTYPE HTML>
+<html>
+  <head>
+    <link rel="stylesheet" href="./assets/chessground.base.css">
+    <link rel="stylesheet" href="./assets/chessground.brown.css">
+    <link rel="stylesheet" href="./assets/chessground.cburnett.css">
+    <style>body { background-color: #282828; }</style>
+  </head>
+  <body><div id="board" style="width:320px;height:320px;position: fixed;top: 50%;left: 50%;transform: translate(-50%, -50%);"></div></body>
+  <script type="module">
+    import { Chessground } from 'https://esm.sh/chessground';
+    import { Chess } from 'https://esm.sh/chess.js';
+
+    const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+    
+    const ground = Chessground(document.getElementById('board'), {orientation: "white"});
+    const chess = new Chess()
+    
+    async function run() {
+      while (!chess.isGameOver()) {
+        let moves = chess.moves()
+        let move = moves[Math.floor(Math.random() * moves.length)]
+        let moveC = chess.move(move)
+        ground.move(moveC.from, moveC.to);
+        ground.set({ fen: chess.fen() });
+        console.log(move)
+        await wait(1);
+      };
+      console.log(chess.moves());
+      console.log(chess.isGameOver());
+    };
+    run()
+  </script>
+</html>
