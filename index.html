@@ -5,9 +5,19 @@
     <link rel="stylesheet" href="./assets/chessground.base.css">
     <link rel="stylesheet" href="./assets/chessground.brown.css">
     <link rel="stylesheet" href="./assets/chessground.cburnett.css">
-    <style>body { background-color: #282828; }</style>
+    <style>
+      body   { background-color: #282828; }
+      .vid   { background-color: #323232; padding: 15px; border-radius: 5px; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+      button { width: 320px; height: 20px; border: 0; background-color: inherit; color: #FFFFFF; border-radius: 0 0 5px 5px;}
+      button:hover { background-color: #282828 }
+    </style>
   </head>
-  <body><div id="board" style="width:320px;height:320px;position: fixed;top: 50%;left: 50%;transform: translate(-50%, -50%);"></div></body>
+  <body>
+    <div class="vid">
+      <div id="board" style="width:320px;height:320px;"></div>
+      <button onclick="globalThis.q = true;">stop game</button>
+    </div>
+  </body>
   <script type="module">
     import { Chessground } from 'https://esm.sh/chessground';
     import { Chess } from 'https://esm.sh/chess.js';
@@ -16,9 +26,9 @@
     
     const ground = Chessground(document.getElementById('board'), {orientation: "white"});
     const chess = new Chess()
-    
+    globalThis.q = false;
     async function run() {
-      while (!chess.isGameOver()) {
+      while (chess.moves() != []) {
         let moves = chess.moves()
         let move = moves[Math.floor(Math.random() * moves.length)]
         let moveC = chess.move(move)
@@ -26,6 +36,7 @@
         ground.set({ fen: chess.fen() });
         console.log(move)
         await wait(1);
+        if (globalThis.q) { return };
       };
       console.log(chess.moves());
       console.log(chess.isGameOver());
